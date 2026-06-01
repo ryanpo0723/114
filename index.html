@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>新北市垃圾清運車即時動態系統 - 期末專題展示</title>
+    <!-- Tailwind CSS (用於快速佈局與響應式設計) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* 自訂動漫風配色與特效 */
+        :root {
+            --anime-pink: #ff758f;
+            --anime-blue: #00b4d8;
+            --anime-yellow: #ffd166;
+            --anime-dark: #1d1e2c;
+            --anime-card-bg: rgba(29, 30, 44, 0.85);
+            --anime-border: 3px solid #1d1e2c;
+        }
+
+        body {
+            background-color: #0d0e15;
+            color: #f8f9fa;
+            font-family: 'PingFang TC', 'Heiti TC', 'Microsoft JhengHei', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* 動漫風動態背景 (二次元天空意象) */
+        .anime-sky-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: linear-gradient(180deg, #1d1e2c 0%, #2f3e46 50%, #e0aaff 100%);
+            background-size: cover;
+            z-index: -3;
+            overflow: hidden;
+        }
+
+        /* 太陽與雲朵裝飾 */
+        .anime-sun {
+            position: absolute;
+            top: 10%;
+            right: 10%;
+            width: 120px;
+            height: 120px;
+            background: radial-gradient(circle, #ffd166 20%, #ff758f 80%);
+            border-radius: 50%;
+            filter: blur(10px);
+            opacity: 0.6;
+            animation: pulseSun 8s infinite alternate;
+        }
+
+        @keyframes pulseSun {
+            0% { transform: scale(1); opacity: 0.5; }
+            100% { transform: scale(1.15); opacity: 0.8; }
+        }
+
+        /* 櫻花瓣粒子飄落特效 */
+        .cherry-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .petal {
+            position: absolute;
+            background-color: #ffb3c1;
+            border-radius: 150% 0 150% 150%;
+            opacity: 0.8;
+            transform: rotate(-45deg);
+            animation: fall linear infinite;
+        }
+
+        @keyframes fall {
+            0% {
+                transform: translateY(-20px) translateX(0) rotate(-45deg);
+                opacity: 0.9;
+            }
+            50% {
+                opacity: 0.8;
+            }
+            100% {
+                transform: translateY(105vh) translateX(200px) rotate(180deg);
+                opacity: 0;
+            }
+        }
+
+        /* 動漫 2.5D 卡片與發光邊框 */
+        .anime-card {
+            background: var(--anime-card-bg);
+            border: var(--anime-border);
+            border-radius: 16px;
+            box-shadow: 8px 8px 0px #1d1e2c;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            backdrop-filter: blur(10px);
+        }
+
+        .anime-card:hover {
+            transform: translate(-4px, -4px);
+            box-shadow: 12px 12px 0px #1d1e2c, 0 0 20px rgba(0, 180, 216, 0.4);
+        }
+
+        /* 標題與按鈕霓虹發光文字 */
+        .neon-text-pink {
+            text-shadow: 0 0 8px rgba(255, 117, 143, 0.8), 0 0 15px rgba(255, 117, 143, 0.5);
+        }
+
+        .neon-text-blue {
+            text-shadow: 0 0 8px rgba(0, 180, 216, 0.8), 0 0 15px rgba(0, 180, 216, 0.5);
+        }
+
+        /* 專案執行檔按鈕（EXE風格） */
+        .exe-btn {
+            position: relative;
+            background: linear-gradient(135deg, var(--anime-pink) 0%, #ff477e) 100%;
+            border: var(--anime-border);
+            box-shadow: 4px 4px 0px #1d1e2c;
+            transition: all 0.1s ease;
+        }
+
+        .exe-btn:hover {
+            transform: translate(-2px, -2px);
+            box-shadow: 6px 6px 0px #1d1e2c;
+            filter: brightness(1.1);
+        }
+
+        .exe-btn:active {
+            transform: translate(2px, 2px);
+            box-shadow: 1px 1px 0px #1d1e2c;
+        }
+
+        /* 擬真終端機樣式 */
+        .terminal-screen {
+            background-color: #0b0c10;
+            border: 3px solid var(--anime-blue);
+            box-shadow: 0 0 25px rgba(0, 180, 216, 0.4);
+            font-family: 'Courier New', Courier, monospace;
+        }
+
+        /* 地圖模擬背景 */
+        .grid-map {
+            background-color: #1e2030;
+            background-image: 
+                radial-gradient(rgba(0, 180, 216, 0.15) 1px, transparent 1px),
+                linear-gradient(to right, rgba(255,255,255,0.02) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255,255,255,0.02) 1px, transparent 1px);
+            background-size: 20px 20px, 40px 40px, 40px 40px;
+            position: relative;
+            border: var(--anime-border);
+            overflow: hidden;
+        }
+
+        /* 模擬垃圾車圖標 */
+        .truck-node {
+            position: absolute;
+            transition: all 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 10;
+        }
+
+        /* 雷達擴散效果 */
+        .radar-wave {
+            position: absolute;
+            width: 80px;
+            height: 80px;
+            border: 2px solid var(--anime-pink);
+            border-radius: 50%;
+            animation: radar 2s infinite linear;
+            transform: translate(-25%, -25%);
+            pointer-events: none;
+        }
+
+        @keyframes radar {
+            0% { transform: scale(0.2); opacity: 1; }
+            100% { transform: scale(1.2); opacity: 0; }
+        }
+
+        /* 裝飾雲朵動態 */
+        .cloud {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.25);
+            border-radius: 100px;
+            filter: blur(4px);
+            animation: floatCloud 25s infinite linear;
+        }
+
+        @keyframes floatCloud {
+            0% { transform: translateX(-150px); }
+            100% { transform: translateX(105vw); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between">
+
+    <!-- 動漫背景、太陽與雲朵 -->
+    <div class="anime-sky-bg">
+        <div class="anime-sun"></div>
+        <div class="cloud" style="top: 15%; width: 200px; height: 40px; animation-duration: 35s;"></div>
+        <div class="cloud" style="top: 35%; width: 140px; height: 30px; animation-duration: 22s; animation-delay: -5s;"></div>
+        <div class="cloud" style="top: 55%; width: 280px; height: 50px; animation-duration: 45s; animation-delay: -15s;"></div>
+    </div>
+
+    <!-- 櫻花粒子容器 -->
+    <div class="cherry-container" id="cherry-container"></div>
+
+    <!-- 頂部導覽列 -->
+    <nav class="w-full max-w-7xl mx-auto px-6 py-4 flex justify-between items-center z-10">
+        <div class="flex items-center space-x-3">
+            <span class="bg-[#ff758f] text-slate-900 font-extrabold text-sm px-3 py-1 rounded-full uppercase tracking-wider border-2 border-slate-900">
+                Project
+            </span>
+            <span class="text-xl font-black text-white tracking-widest neon-text-pink">NTPC_GARBAGE_TRACKER</span>
+        </div>
+        <div class="hidden md:flex items-center space-x-6 text-sm font-bold">
+            <a href="#about" class="hover:text-[#ff758f] transition">專題說明</a>
+            <a href="#demo" class="hover:text-[#00b4d8] transition">即時模擬</a>
+            <span class="bg-[#00b4d8] text-slate-950 px-3 py-1 rounded border border-slate-900 font-bold">高中期末成果發表</span>
+        </div>
+    </nav>
+
+    <!-- 主內容區 -->
+    <main class="w-full max-w-7xl mx-auto px-4 md:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-8 z-10 flex-grow">
+        
+        <!-- 左邊欄：控制台、專案執行檔按鈕與數據狀態 -->
+        <div class="lg:col-span-4 flex flex-col space-y-6">
+            
+            <!-- 專案簡介與執行按鈕 -->
+            <div class="anime-card p-6 flex flex-col justify-between relative overflow-hidden">
+                <div class="absolute top-0 right-0 bg-[#ffd166] text-slate-900 font-black px-4 py-1 text-xs uppercase tracking-widest transform rotate-12 translate-x-3 translate-y-3 border-2 border-slate-900">
+                    Active
+                </div>
+                
+                <div>
+                    <h2 class="text-2xl font-black text-white mb-2 tracking-wide neon-text-pink">新北市垃圾清運車</h2>
+                    <p class="text-sm text-slate-300 leading-relaxed mb-6">
+                        本專題探討如何利用新北市政府開放資料 (Open Data API) 進行即時垃圾車位置追蹤與清運路線視覺化模擬。
+                    </p>
+                </div>
+
+                <!-- 專案執行檔啟動按鈕 -->
+                <div class="mt-auto">
+                    <p class="text-xs text-[#00b4d8] font-bold mb-2 flex items-center">
+                        <i data-lucide="terminal" class="w-4 h-4 mr-1"></i> 點擊下方以運行主程式執行檔
+                    </p>
+                    <button onclick="openTerminal()" class="exe-btn w-full py-4 rounded-xl text-slate-900 font-black text-lg tracking-wider flex items-center justify-content justify-center space-x-2">
+                        <i data-lucide="play-circle" class="w-6 h-6"></i>
+                        <span>RUN_TRUCK_SYSTEM.EXE</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 數據操作與行政區選擇 -->
+            <div class="anime-card p-6">
+                <h3 class="text-lg font-black text-white mb-4 flex items-center border-b-2 border-slate-700 pb-2">
+                    <i data-lucide="sliders" class="w-5 h-5 mr-2 text-[#00b4d8]"></i>
+                    篩選與控制面板
+                </h3>
+                
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-400 mb-2">請選擇目標行政區</label>
+                        <select id="district-select" onchange="changeDistrict()" class="w-full bg-slate-900 border-2 border-slate-700 rounded-lg p-3 text-white font-bold focus:border-[#ff758f] outline-none">
+                            <option value="板橋區">板橋區 (Banqiao)</option>
+                            <option value="新莊區">新莊區 (Xinzhuang)</option>
+                            <option value="中和區">中和區 (Zhonghe)</option>
+                            <option value="三重區">三重區 (Sanchong)</option>
+                            <option value="淡水區">淡水區 (Tamsui)</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-400 mb-2">清運模式篩選</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="toggleMode('all')" id="mode-all" class="bg-[#00b4d8] text-slate-950 font-bold py-2 rounded text-xs border-2 border-slate-950">
+                                全部車輛
+                            </button>
+                            <button onclick="toggleMode('active')" id="mode-active" class="bg-slate-800 text-white font-bold py-2 rounded text-xs border border-slate-700 hover:border-[#ff758f]">
+                                清運中車輛
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-900 p-4 rounded-lg border border-slate-800 mt-4">
+                        <div class="flex justify-between items-center text-xs mb-2 text-slate-400">
+                            <span>API 響應狀態</span>
+                            <span class="flex items-center text-emerald-400 font-bold">
+                                <span class="w-2 h-2 rounded-full bg-emerald-400 mr-1.5 animate-pulse"></span>
+                                連線正常 (200)
+                            </span>
+                        </div>
+                        <div class="flex justify-between items-center text-xs text-slate-400">
+                            <span>更新週期</span>
+                            <span class="font-mono text-white">15 秒 / 自行更新</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- 右邊欄：地圖模擬器與即時狀態板 -->
+        <div class="lg:col-span-8 flex flex-col space-y-6">
+            
+            <!-- 即時地圖模擬卡片 -->
+            <div id="demo" class="anime-card p-6 flex-grow flex flex-col">
+                <div class="flex justify-between items-center mb-4">
+                    <div class="flex items-center space-x-2">
+                        <i data-lucide="map-pin" class="w-6 h-6 text-[#ff758f]"></i>
+                        <h3 class="text-xl font-black text-white tracking-wide">車輛即時位置模擬地圖</h3>
+                    </div>
+                    <span id="current-district-label" class="bg-[#ff758f] text-slate-900 px-3 py-1 text-xs font-black rounded border-2 border-slate-900">
+                        板橋區
+                    </span>
+                </div>
+
+                <!-- 模擬地圖區域 -->
+                <div class="grid-map w-full h-[360px] md:h-[420px] rounded-xl flex-grow" id="map-area">
+                    <!-- 垃圾車主節點 -->
+                    <div class="truck-node" id="truck-main">
+                        <div class="radar-wave"></div>
+                        <div class="bg-[#ff758f] text-slate-900 border-2 border-slate-900 rounded-full w-12 h-12 flex items-center justify-center font-bold text-xl shadow-lg cursor-pointer transform hover:scale-110 active:scale-95">
+                            🚚
+                        </div>
+                        <!-- 車牌小標籤 -->
+                        <div class="absolute -top-8 left-1/2 transform -translate-x-1/2 bg-slate-900 border border-[#ff758f] text-white text-[10px] font-mono py-0.5 px-2 rounded whitespace-nowrap shadow-md">
+                            <span id="map-plate">KAA-1234</span>
+                        </div>
+                    </div>
+
+                    <!-- 模擬站點標記 -->
+                    <div class="absolute top-[20%] left-[25%] flex flex-col items-center">
+                        <div class="w-3 h-3 bg-white border-2 border-slate-900 rounded-full"></div>
+                        <span class="text-[9px] text-slate-400 mt-1">站點 A</span>
+                    </div>
+                    <div class="absolute top-[75%] left-[45%] flex flex-col items-center">
+                        <div class="w-3 h-3 bg-white border-2 border-slate-900 rounded-full"></div>
+                        <span class="text-[9px] text-slate-400 mt-1">站點 B</span>
+                    </div>
+                    <div class="absolute top-[45%] left-[80%] flex flex-col items-center">
+                        <div class="w-3 h-3 bg-white border-2 border-slate-900 rounded-full"></div>
+                        <span class="text-[9px] text-slate-400 mt-1">站點 C</span>
+                    </div>
+                </div>
+
+                <!-- 下方數據面板 -->
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6">
+                    <div class="bg-slate-900/50 p-3 rounded-lg border border-slate-800 text-center">
+                        <span class="block text-xs text-slate-400 mb-1">當前清運路線</span>
+                        <span id="info-route" class="text-md font-bold text-[#ffd166]">板橋A-03線</span>
+                    </div>
+                    <div class="bg-slate-900/50 p-3 rounded-lg border border-slate-800 text-center">
+                        <span class="block text-xs text-slate-400 mb-1">車牌號碼</span>
+                        <span id="info-plate" class="text-md font-bold text-white font-mono">KAA-1234</span>
+                    </div>
+                    <div class="bg-slate-900/50 p-3 rounded-lg border border-slate-800 text-center">
+                        <span class="block text-xs text-slate-400 mb-1">即時行駛時速</span>
+                        <span id="info-speed" class="text-md font-bold text-[#00b4d8]">18 km/h</span>
+                    </div>
+                    <div class="bg-slate-900/50 p-3 rounded-lg border border-slate-800 text-center">
+                        <span class="block text-xs text-slate-400 mb-1">預計抵達下站</span>
+                        <span id="info-time" class="text-md font-bold text-[#ff758f]">約 3 分鐘</span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- 底部資訊與鳴謝 -->
+    <footer class="w-full max-w-7xl mx-auto px-6 py-6 border-t-2 border-slate-900 flex flex-col md:flex-row justify-between items-center text-xs text-slate-400 z-10">
+        <p>© 2026 新北市垃圾清運車即時追蹤專題團隊. All Rights Reserved.</p>
+        <p class="mt-2 md:mt-0">高中資訊科技期末專題 ｜ 指導老師：資訊學科中心</p>
+    </footer>
+
+    <!-- 全螢幕擬真終端機視窗 (專案執行檔按鈕啟動) -->
+    <div id="terminal-modal" class="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity duration-300">
+        <div class="terminal-screen w-full max-w-3xl rounded-xl overflow-hidden flex flex-col h-[500px]">
+            <!-- 視窗標題列 -->
+            <div class="bg-slate-900 px-4 py-3 flex justify-between items-center border-b border-slate-800">
+                <div class="flex items-center space-x-2">
+                    <div class="w-3 h-3 rounded-full bg-red-500"></div>
+                    <div class="w-3 h-3 rounded-full bg-yellow-500"></div>
+                    <div class="w-3 h-3 rounded-full bg-green-500"></div>
+                    <span class="text-xs text-slate-400 font-mono ml-2">C:\Windows\System32\cmd.exe - run_truck_system.py</span>
+                </div>
+                <button onclick="closeTerminal()" class="text-slate-400 hover:text-white">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            
+            <!-- 終端機文字輸出區 -->
+            <div id="terminal-output" class="p-6 flex-grow overflow-y-auto text-sm text-emerald-400 font-mono space-y-2">
+                <!-- 動態注入內容 -->
+            </div>
+
+            <!-- 終端機底部控制 -->
+            <div class="bg-slate-950 p-4 border-t border-slate-900 flex justify-between items-center">
+                <span class="text-xs text-slate-500 font-mono">按 [ESC] 鍵可快速退出執行狀態</span>
+                <button onclick="closeTerminal()" class="bg-[#ff758f] text-slate-900 font-bold px-4 py-1.5 rounded text-xs border border-slate-950">
+                    停止執行並關閉
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 音效組件 (使用 Web Audio API 生成動漫風系統音，免除外部檔案依賴) -->
+    <script>
+        // Web Audio 音效產生器
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playBeep(freq, duration, type = "sine") {
+            try {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.value = freq;
+                gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch (e) {
+                // 瀏覽器未授權音訊播放
+            }
+        }
+
+        function playAnimeOpen() {
+            playBeep(523.25, 0.1); // C5
+            setTimeout(() => playBeep(659.25, 0.1), 100); // E5
+            setTimeout(() => playBeep(783.99, 0.15), 200); // G5
+            setTimeout(() => playBeep(1046.50, 0.3, 'square'), 300); // C6
+        }
+
+        function playClickSound() {
+            playBeep(880, 0.08, 'triangle');
+        }
+    </script>
+
+    <!-- 主要業務邏輯 JavaScript -->
+    <script>
+        // 初始化 Lucide 圖標
+        lucide.createIcons();
+
+        // 櫻花瓣飄落動畫生成
+        const cherryContainer = document.getElementById('cherry-container');
+        const petalCount = 30;
+
+        for (let i = 0; i < petalCount; i++) {
+            createPetal();
+        }
+
+        function createPetal() {
+            const petal = document.createElement('div');
+            petal.classList.add('petal');
+            
+            // 隨機大小、位置、延遲
+            const size = Math.random() * 8 + 6;
+            petal.style.width = `${size}px`;
+            petal.style.height = `${size}px`;
+            petal.style.left = `${Math.random() * 100}vw`;
+            petal.style.top = `${Math.random() * -20}px`;
+            
+            const duration = Math.random() * 6 + 6;
+            petal.style.animationDuration = `${duration}s`;
+            petal.style.animationDelay = `${Math.random() * 5}s`;
+
+            // 隨機粉色調
+            const colors = ['#ffb3c1', '#ffc6ff', '#ffd6ff', '#ffccd5'];
+            petal.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+
+            cherryContainer.appendChild(petal);
+
+            // 動畫結束後重新定位，保持循環
+            setTimeout(() => {
+                petal.remove();
+                createPetal();
+            }, (duration + 5) * 1000);
+        }
+
+        // 新北市垃圾車各區模擬資料
+        const districtsData = {
+            "板橋區": {
+                route: "板橋A-03線 (文化路段)",
+                plate: "KAA-1234",
+                speed: "18 km/h",
+                time: "約 3 分鐘",
+                top: "40%", left: "35%"
+            },
+            "新莊區": {
+                route: "新莊F-12線 (中正路段)",
+                plate: "KAA-5678",
+                speed: "0 km/h (定點清運中)",
+                time: "當前站點",
+                top: "25%", left: "65%"
+            },
+            "中和區": {
+                route: "中和C-08線 (景平路段)",
+                plate: "KAB-9988",
+                speed: "25 km/h",
+                time: "約 7 分鐘",
+                top: "60%", left: "50%"
+            },
+            "三重區": {
+                route: "三重B-21線 (重新路段)",
+                plate: "KAC-5566",
+                speed: "12 km/h",
+                time: "約 1 分鐘",
+                top: "45%", left: "20%"
+            },
+            "淡水區": {
+                route: "淡水D-05線 (中山路段)",
+                plate: "KAD-1122",
+                speed: "32 km/h",
+                time: "約 11 分鐘",
+                top: "20%", left: "80%"
+            }
+        };
+
+        // 切換行政區
+        function changeDistrict() {
+            const select = document.getElementById('district-select');
+            const selectedVal = select.value;
+            const data = districtsData[selectedVal];
+
+            playClickSound();
+
+            // 更新地圖標籤與資料卡片
+            document.getElementById('current-district-label').innerText = selectedVal;
+            document.getElementById('info-route').innerText = data.route;
+            document.getElementById('info-plate').innerText = data.plate;
+            document.getElementById('info-speed').innerText = data.speed;
+            document.getElementById('info-time').innerText = data.time;
+            document.getElementById('map-plate').innerText = data.plate;
+
+            // 地圖點位動態位移
+            const truck = document.getElementById('truck-main');
+            truck.style.top = data.top;
+            truck.style.left = data.left;
+        }
+
+        // 篩選模式切換
+        function toggleMode(mode) {
+            playClickSound();
+            const btnAll = document.getElementById('mode-all');
+            const btnActive = document.getElementById('mode-active');
+            const truck = document.getElementById('truck-main');
+
+            if (mode === 'all') {
+                btnAll.className = "bg-[#00b4d8] text-slate-950 font-bold py-2 rounded text-xs border-2 border-slate-950";
+                btnActive.className = "bg-slate-800 text-white font-bold py-2 rounded text-xs border border-slate-700 hover:border-[#ff758f]";
+                truck.style.opacity = "1";
+            } else {
+                btnActive.className = "bg-[#ff758f] text-slate-950 font-bold py-2 rounded text-xs border-2 border-slate-950";
+                btnAll.className = "bg-slate-800 text-white font-bold py-2 rounded text-xs border border-slate-700 hover:border-[#00b4d8]";
+                
+                // 模擬只顯示清運中車輛（隨機隱藏或閃爍）
+                const currentSpeed = document.getElementById('info-speed').innerText;
+                if (currentSpeed.includes("0 km/h")) {
+                    truck.style.opacity = "0.3";
+                } else {
+                    truck.style.opacity = "1";
+                }
+            }
+        }
+
+        // 終端機執行模擬器程式碼
+        let termTimer = null;
+        function openTerminal() {
+            playAnimeOpen();
+            const modal = document.getElementById('terminal-modal');
+            const output = document.getElementById('terminal-output');
+            modal.classList.remove('opacity-0', 'pointer-events-none');
+            modal.classList.add('opacity-100', 'pointer-events-auto');
+
+            output.innerHTML = ""; // 重設內容
+            
+            const logs = [
+                "🚀 [SYSTEM] Starting Project Python Environment...",
+                "📦 [LOAD] Installing dependencies from requirements.txt...",
+                "⚡ [API] Connecting to NTPC Open Data portal (data.ntpc.gov.tw)...",
+                "🟢 [SUCCESS] Successfully authenticated with Developer API Key.",
+                "📡 [SYNC] Fetching real-time garbage truck GPS coordination streams...",
+                "🔍 [ALGORITHM] Tracking 426 active garbage trucks inside New Taipei City...",
+                "📊 [DATA] Loading local geo-fencing route JSON database...",
+                "🗺️ [VISUALIZATION] Rendering HTML Canvas mapping layer...",
+                "✨ [READY] Local WebServer listening on: http://localhost:8080/",
+                "🖥️ [STATUS] SERVER RUNNING SUCCESSFULLY. Enjoy tracking!"
+            ];
+
+            let index = 0;
+            function printLog() {
+                if (index < logs.length) {
+                    const line = document.createElement('div');
+                    line.className = "opacity-0 transition-opacity duration-300";
+                    line.innerText = logs[index];
+                    output.appendChild(line);
+                    
+                    // 音效反饋
+                    playBeep(600 + (index * 50), 0.05, 'sine');
+
+                    setTimeout(() => {
+                        line.classList.remove('opacity-0');
+                        output.scrollTop = output.scrollHeight;
+                    }, 50);
+
+                    index++;
+                    termTimer = setTimeout(printLog, 350);
+                }
+            }
+
+            printLog();
+        }
+
+        function closeTerminal() {
+            playClickSound();
+            clearTimeout(termTimer);
+            const modal = document.getElementById('terminal-modal');
+            modal.classList.add('opacity-0', 'pointer-events-none');
+            modal.classList.remove('opacity-100', 'pointer-events-auto');
+        }
+
+        // 監聽鍵盤 ESC 關閉終端機
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeTerminal();
+            }
+        });
+    </script>
+</body>
+</html>
